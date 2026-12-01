@@ -14,11 +14,18 @@ import CountdownSection from './components/CountdownSection';
 import RsvpSection from './components/RsvpSection';
 import ThankYouSection from './components/ThankYouSection';
 import RsvpPage from './components/RsvpPage';
+import RsvpDashboard from './components/dashboard/RsvpDashboard';
 import PetalsOverlay from './components/PetalsOverlay';
 import MusicFloatingButton from './components/MusicFloatingButton';
 import { ArrowLeft, Calendar, Home } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { downloadIcsFile } from './utils/calendar';
+
+function isDashboardUrl() {
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  return path === '/dashboard' || hash === 'dashboard';
+}
 
 export default function App() {
   const scrollContainerRef = useRef(null);
@@ -26,6 +33,27 @@ export default function App() {
   const [petalsEnabled] = useState(true);
   const [isOpened, setIsOpened] = useState(false);
   const [currentView, setCurrentView] = useState('home'); // 'home' | 'rsvp' | 'thankyou'
+  const [showDashboard, setShowDashboard] = useState(() => isDashboardUrl());
+
+  useEffect(() => {
+    const syncRoute = () => setShowDashboard(isDashboardUrl());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const exitDashboard = useCallback(() => {
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (path === '/dashboard') {
+      history.pushState(null, '', '/');
+    } else if (window.location.hash) {
+      history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    setShowDashboard(false);
+  }, []);
 
   // Navigation controller
   const navigateTo = useCallback((view) => {
@@ -191,6 +219,10 @@ export default function App() {
       document.body.classList.remove('opening-active');
     };
   }, [isOpened]);
+
+  if (showDashboard) {
+    return <RsvpDashboard onBackToInvitation={exitDashboard} />;
+  }
 
   return (
     <div className={`desktop-viewport-container ${!isOpened ? 'opening-active' : ''}`}>
