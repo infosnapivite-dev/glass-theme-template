@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -8,6 +8,8 @@ import {
   Lock,
   Unlock,
   Clock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import GlassBackground from '../GlassBackground';
 import KpiScorecardRow from './KpiScorecardRow';
@@ -47,38 +49,36 @@ export default function RsvpDashboard({ onBackToInvitation }) {
   const [statusFilter, setStatusFilter] = useState('All');
 
   // Secret-key / privacy gate state
-  const [accessKey, setAccessKey] = useState(() => getEnvDashboardKey());
+  const accessKeyRef = useRef(getEnvDashboardKey());
   const [keyInput, setKeyInput] = useState('');
+  const [showKey, setShowKey] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
 
-  const loadDashboard = useCallback(
-    async ({ signal, overrideKey } = {}) => {
-      const keyToUse = overrideKey !== undefined ? overrideKey : accessKey;
-      setLoading(true);
-      setError(null);
+  const loadDashboard = useCallback(async ({ signal, overrideKey } = {}) => {
+    const keyToUse = overrideKey !== undefined ? overrideKey : accessKeyRef.current;
+    setLoading(true);
+    setError(null);
 
-      try {
-        const result = await fetchRsvpDashboard({ key: keyToUse, signal });
-        setData(result);
-        setLastSyncedAt(new Date());
-        setIsLocked(false);
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-        if (err?.code === 'UNAUTHORIZED') {
-          setIsLocked(true);
-        }
-        setError({
-          message: err?.message || 'Unable to load RSVP data.',
-          code: err?.code || 'API_ERROR',
-        });
-      } finally {
-        setLoading(false);
+    try {
+      const result = await fetchRsvpDashboard({ key: keyToUse, signal });
+      setData(result);
+      setLastSyncedAt(new Date());
+      setIsLocked(false);
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      if (err?.code === 'UNAUTHORIZED') {
+        setIsLocked(true);
       }
-    },
-    [accessKey]
-  );
+      setError({
+        message: err?.message || 'Unable to load RSVP data.',
+        code: err?.code || 'API_ERROR',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  // Initial fetch
+  // Initial fetch on mount only
   useEffect(() => {
     const controller = new AbortController();
     loadDashboard({ signal: controller.signal });
@@ -109,12 +109,15 @@ export default function RsvpDashboard({ onBackToInvitation }) {
     e.preventDefault();
     const trimmed = keyInput.trim();
     if (!trimmed) return;
-    setAccessKey(trimmed);
+    accessKeyRef.current = trimmed;
     setKeyInput('');
     loadDashboard({ overrideKey: trimmed });
   };
 
   const handleLock = () => {
+    accessKeyRef.current = '';
+    setKeyInput('');
+    setError(null);
     setIsLocked(true);
   };
 
@@ -326,21 +329,31 @@ export default function RsvpDashboard({ onBackToInvitation }) {
               </p>
             </div>
 
-            {error?.code === 'UNAUTHORIZED' && (
+            {error && (
               <p className="text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
                 {error.message}
               </p>
             )}
 
             <form onSubmit={handleUnlockSubmit} className="space-y-3">
-              <input
-                type="password"
-                value={keyInput}
-                onChange={(e) => setKeyInput(e.target.value)}
-                placeholder="Enter dashboard key"
-                aria-label="Dashboard access key"
-                className="w-full px-4 py-2.5 rounded-xl bg-white/85 border border-[#EAE2D8] text-sm text-[#2C2724] outline-none focus:ring-2 focus:ring-[#CFA4A4]/60"
-              />
+              <div className="relative">
+                <input
+                  type={showKey ? 'text' : 'password'}
+                  value={keyInput}
+                  onChange={(e) => setKeyInput(e.target.value)}
+                  placeholder="Enter dashboard key"
+                  aria-label="Dashboard access key"
+                  className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-white/85 border border-[#EAE2D8] text-sm text-[#2C2724] outline-none focus:ring-2 focus:ring-[#CFA4A4]/60"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey((prev) => !prev)}
+                  aria-label={showKey ? 'Hide key' : 'Show key'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C7D73] hover:text-[#2C2724] cursor-pointer"
+                >
+                  {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
               <button
                 type="submit"
                 disabled={!keyInput.trim() || loading}

@@ -60,7 +60,9 @@ function findHeaderIndex_(headers, candidates) {
  */
 function doGet(e) {
   try {
-    var expectedKey = PropertiesService.getScriptProperties().getProperty('DASHBOARD_KEY');
+    var expectedKey = String(
+      PropertiesService.getScriptProperties().getProperty('DASHBOARD_KEY') || ''
+    ).trim();
     var providedKey = e && e.parameter && e.parameter.key ? String(e.parameter.key).trim() : '';
 
     if (expectedKey && providedKey !== expectedKey) {
