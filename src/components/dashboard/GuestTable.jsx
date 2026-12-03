@@ -29,8 +29,7 @@ function StatusBadge({ status }) {
 
   if (isAccepted) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 whitespace-nowrap">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 whitespace-nowrap">
         {status}
       </span>
     );
@@ -38,16 +37,14 @@ function StatusBadge({ status }) {
 
   if (isDeclined) {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200/80 whitespace-nowrap">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200/80 whitespace-nowrap">
         {status}
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 whitespace-nowrap">
-      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200/80 whitespace-nowrap">
       {status || 'Pending'}
     </span>
   );
@@ -115,35 +112,33 @@ export default function GuestTable({ rows, totalRows, isLoading, onClearFilters 
         </span>
       </div>
 
-      {/* Desktop & Tablet Horizontally Scrollable Table */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[680px]">
-          <thead>
-            <tr className="border-b border-[#EAE2D8]/70 bg-white/40 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7A6E65]">
+      {/* Desktop & Tablet Horizontally & Vertically Scrollable Table */}
+      <div className="hidden md:block overflow-x-auto overflow-y-auto max-h-[460px]">
+        <table className="w-full text-left border-collapse min-w-[740px]">
+          <thead className="sticky top-0 z-10 backdrop-blur-md bg-[#FAF8F5]/95 shadow-2xs">
+            <tr className="border-b border-[#EAE2D8]/70 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7A6E65]">
+              <th className="py-3.5 px-4 text-center whitespace-nowrap">Sr. No.</th>
               <th className="py-3.5 px-5 whitespace-nowrap">Timestamp</th>
               <th className="py-3.5 px-5 whitespace-nowrap">Name</th>
-              <th className="py-3.5 px-5 whitespace-nowrap">Status</th>
+              <th className="py-3.5 px-5 whitespace-nowrap">Additional Name</th>
               <th className="py-3.5 px-5 text-center whitespace-nowrap">Guests Count</th>
-              <th className="py-3.5 px-5 whitespace-nowrap">Additional Name(s)</th>
+              <th className="py-3.5 px-5 whitespace-nowrap">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EAE2D8]/50 text-sm text-[#2C2724]">
-            {rows.map((row) => (
+            {rows.map((row, index) => (
               <tr
                 key={row.id}
                 className="hover:bg-white/55 transition-colors"
               >
+                <td className="py-3.5 px-4 text-center text-xs font-medium text-[#7A6E65] whitespace-nowrap tabular-nums">
+                  {index + 1}
+                </td>
                 <td className="py-3.5 px-5 text-xs text-[#7A6E65] whitespace-nowrap tabular-nums">
                   {formatTimestamp(row.timestamp)}
                 </td>
                 <td className="py-3.5 px-5 font-semibold text-[#2C2724]">
                   {row.name}
-                </td>
-                <td className="py-3.5 px-5">
-                  <StatusBadge status={row.status} />
-                </td>
-                <td className="py-3.5 px-5 text-center font-semibold tabular-nums">
-                  {row.guestCount}
                 </td>
                 <td className="py-3.5 px-5 text-xs sm:text-sm text-[#5A4F48]">
                   {row.additionalNames ? (
@@ -152,41 +147,73 @@ export default function GuestTable({ rows, totalRows, isLoading, onClearFilters 
                     <span className="text-[#A6998E] italic">—</span>
                   )}
                 </td>
+                <td className="py-3.5 px-5 text-center font-semibold tabular-nums">
+                  {row.guestCount}
+                </td>
+                <td className="py-3.5 px-5">
+                  <StatusBadge status={row.status} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {/* Mobile Stacked Cards */}
-      <div className="md:hidden divide-y divide-[#EAE2D8]/60">
-        {rows.map((row) => (
-          <div key={row.id} className="p-4 space-y-2.5 bg-white/30">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-semibold text-[#2C2724]">{row.name}</h3>
-                <div className="flex items-center gap-1.5 text-[11px] text-[#7A6E65] mt-0.5">
-                  <CalendarClock className="w-3 h-3 shrink-0" />
-                  <span>{formatTimestamp(row.timestamp)}</span>
+      {/* Mobile Vertically Scrollable Stacked Cards */}
+      <div className="md:hidden p-3 space-y-3 max-h-[520px] overflow-y-auto bg-white/20">
+        {rows.map((row, index) => (
+          <div
+            key={row.id}
+            className="rounded-xl bg-white/75 border border-white/90 shadow-2xs p-3.5 space-y-3"
+          >
+            {/* Header: Sr. No. + Name + Status */}
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start gap-2">
+                  <span className="inline-flex items-center justify-center px-1.5 py-0.5 mt-0.5 rounded-md bg-[#FAF0F0] border border-[#EBD4D4]/80 text-[10px] font-semibold text-[#8C6F4E] tabular-nums shrink-0">
+                    #{index + 1}
+                  </span>
+                  <h3 className="text-sm font-semibold text-[#2C2724] leading-snug break-words">
+                    {row.name}
+                  </h3>
+                </div>
+                <div className="flex items-center gap-1.5 text-[11px] text-[#7A6E65] mt-1">
+                  <CalendarClock className="w-3 h-3 shrink-0 text-[#9E8B7A]" />
+                  <span className="tabular-nums">{formatTimestamp(row.timestamp)}</span>
                 </div>
               </div>
-              <StatusBadge status={row.status} />
+              <div className="shrink-0">
+                <StatusBadge status={row.status} />
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#5A4F48]">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/70 border border-white/80">
-                <Users className="w-3.5 h-3.5 text-[#B88282]" />
-                <span>
-                  Guests: <strong className="text-[#2C2724] tabular-nums">{row.guestCount}</strong>
+            {/* Metadata Strip: Additional Name & Guests Count */}
+            <div className="rounded-lg bg-[#FAF8F5]/90 border border-[#EAE2D8]/70 px-3 py-2 grid grid-cols-[1fr_auto] items-center gap-3">
+              <div className="min-w-0">
+                <span className="block text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8C7D73]">
+                  Additional Name
                 </span>
+                <div className="flex items-start gap-1.5 mt-0.5 text-xs text-[#3A322D]">
+                  <UserPlus className="w-3.5 h-3.5 mt-0.5 text-[#9E8260] shrink-0" />
+                  <span className="leading-snug break-words">
+                    {row.additionalNames ? (
+                      row.additionalNames
+                    ) : (
+                      <span className="text-[#A6998E] italic">None</span>
+                    )}
+                  </span>
+                </div>
               </div>
 
-              {row.additionalNames && (
-                <div className="inline-flex items-center gap-1.5 text-xs text-[#5A4F48]">
-                  <UserPlus className="w-3.5 h-3.5 text-[#9E8260] shrink-0" />
-                  <span>{row.additionalNames}</span>
+              <div className="border-l border-[#EAE2D8]/80 pl-3 text-right shrink-0">
+                <span className="block text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8C7D73]">
+                  Guests
+                </span>
+                <div className="flex items-center justify-end gap-1 mt-0.5 text-xs font-semibold text-[#2C2724] tabular-nums">
+                  <Users className="w-3.5 h-3.5 text-[#B88282] shrink-0" />
+                  <span>{row.guestCount}</span>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         ))}

@@ -68,6 +68,15 @@ export default function RsvpDashboard({ onBackToInvitation }) {
       if (err?.name === 'AbortError') return;
       if (err?.code === 'UNAUTHORIZED') {
         setIsLocked(true);
+        if (!keyToUse) {
+          setError(null);
+          return;
+        }
+        setError({
+          message: 'Incorrect password. Please try again.',
+          code: 'UNAUTHORIZED',
+        });
+        return;
       }
       setError({
         message: err?.message || 'Unable to load RSVP data.',
@@ -156,10 +165,10 @@ export default function RsvpDashboard({ onBackToInvitation }) {
 
   const formattedLastSynced = lastSyncedAt
     ? lastSyncedAt.toLocaleTimeString(undefined, {
-        hour: 'numeric',
-        minute: '2-digit',
-        second: '2-digit',
-      })
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+    })
     : 'Not synced yet';
 
   return (
@@ -259,11 +268,10 @@ export default function RsvpDashboard({ onBackToInvitation }) {
                       key={status}
                       type="button"
                       onClick={() => setStatusFilter(status)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
-                        active
-                          ? 'bg-[#2C2724] text-white border-[#2C2724]'
-                          : 'bg-white/75 text-[#5A4F48] border-white/90 hover:bg-white'
-                      }`}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${active
+                        ? 'bg-[#2C2724] text-white border-[#2C2724]'
+                        : 'bg-white/75 text-[#5A4F48] border-white/90 hover:bg-white'
+                        }`}
                     >
                       {status}
                     </button>
@@ -322,7 +330,7 @@ export default function RsvpDashboard({ onBackToInvitation }) {
             </div>
             <div>
               <h2 className="font-cormorant text-2xl font-semibold text-[#2C2724]">
-                Protected Guest Roster
+                Dashboard is Locked
               </h2>
               <p className="text-xs text-[#7A6E65] mt-1">
                 Enter your dashboard access key to view live RSVP headcounts and guest details.
@@ -341,7 +349,7 @@ export default function RsvpDashboard({ onBackToInvitation }) {
                   type={showKey ? 'text' : 'password'}
                   value={keyInput}
                   onChange={(e) => setKeyInput(e.target.value)}
-                  placeholder="Enter dashboard key"
+                  placeholder="Enter password"
                   aria-label="Dashboard access key"
                   className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-white/85 border border-[#EAE2D8] text-sm text-[#2C2724] outline-none focus:ring-2 focus:ring-[#CFA4A4]/60"
                 />
@@ -360,7 +368,7 @@ export default function RsvpDashboard({ onBackToInvitation }) {
                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#2C2724] hover:bg-[#3D3632] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Unlock className="w-3.5 h-3.5" />
-                <span>{loading ? 'Verifying...' : 'Unlock Dashboard'}</span>
+                <span>{loading ? 'Verifying...' : 'Unlock'}</span>
               </button>
             </form>
           </motion.section>
